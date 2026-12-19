@@ -1,0 +1,146 @@
+def Pattern.Hit : Pattern.Word → Prop :=
+fun w => w 3 < w 0 ∧ w 0 < w 5 ∧ w 5 < w 2 ∧ w 2 < w 4 ∧ w 4 < w 1
+def Pattern.Clear : Pattern.Word → ℕ → Prop :=
+fun w n => ∀ (i : ℕ), i + 6 ≤ n → ¬Pattern.Hit (Pattern.drop w i)
+def Pattern.avoidCount : ℕ → ℕ :=
+fun n => {p | Pattern.Clear (Pattern.word p) n}.card
+def Pattern.egf : ℂ → ℂ :=
+fun z => ∑' (n : ℕ), ↑(Pattern.avoidCount n) / ↑n.factorial * z ^ n
+Pattern.reciprocal_coeff (n : ℕ) :
+  (PowerSeries.coeff n) Pattern.avoidance⁻¹ = ↑(Pattern.tileCount n) * (-1) ^ n / ↑n.factorial
+Pattern.count_bound (k : ℕ) : (8 * k + 9).factorial ≤ Pattern.tileCount (8 * k + 9) * 8 ^ (8 * k + 9)
+Pattern.lower_subsequence (k : ℕ) : 1 ≤ ‖(PowerSeries.coeff (8 * k + 9)) Pattern.avoidance⁻¹‖ * 8 ^ (8 * k + 9)
+Pattern.radius_omega_lower : 1 ≤ (Pattern.expansion Pattern.avoidance⁻¹).radius
+Pattern.radius_le_eight : (Pattern.expansion Pattern.avoidance⁻¹).radius ≤ 8
+Pattern.reciprocal_germ : HasFPowerSeriesAt (fun z => (Pattern.egf z)⁻¹) (Pattern.expansion Pattern.avoidance⁻¹) 0
+Pattern.no_entire_extension : ¬∃ f, Differentiable ℂ f ∧ ∀ᶠ (z : ℂ) in nhds 0, f z = (Pattern.egf z)⁻¹
+'Pattern.product_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pattern.reciprocal_coeff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pattern.count_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pattern.lower_subsequence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pattern.radius_omega_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pattern.radius_le_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pattern.reciprocal_germ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Pattern.no_entire_extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+def P2143.Hit : Pattern.Word → Prop :=
+fun w => w 1 < w 0 ∧ w 0 < w 3 ∧ w 3 < w 2
+def P2143.hits : Pattern.Word → ℕ → ℕ :=
+fun w n => {m ∈ Finset.range n | P2143.Ends w (m + 1)}.card
+def P2143.labelled : ℂ → ℂ → ℂ :=
+fun u z => ∑' (n : ℕ), (∑ p, u ^ P2143.hits (Pattern.word p) n) / ↑n.factorial * z ^ n
+P2143.weighted_inverse (u : ℂ) : (P2143.occurrenceEGF u)⁻¹ = 1 - PowerSeries.X - P2143.clusters (u - 1)
+P2143.actual_inverse (u : ℂ) : ∀ᶠ (z : ℂ) in nhds 0, P2143.omegaFun u z = (P2143.labelled u z)⁻¹
+P2143.entire_radius (u : ℂ) : (Pattern.expansion (P2143.occurrenceEGF u)⁻¹).radius = ⊤
+P2143.entire (u : ℂ) : Differentiable ℂ (P2143.omegaFun u)
+P2143.cubic_bound (u z : ℂ) :
+  ‖P2143.omegaFun u z‖ ≤ 1 + ‖z‖ + 2 * Real.exp ((1 + (1 + 3 * ‖u - 1‖) * (2 * ‖z‖) * 2) ^ 3)
+LogScale.obstruction {f : LogScale.Fn} {P : LogScale.Row} (hf : LogScale.SmoothExpansion f P)
+  (bound : ∀ (n k : ℕ), n < 2 * k → (P n).coeff k = 0) (diag : ∀ (k : ℕ), (P (2 * k)).coeff k ≠ 0)
+  (B : ℕ → Polynomial ℝ) (d : ℕ) (hB : B 0 ≠ 0) : ¬LogScale.Equation f B d
+P2143.conditional_obstruction (U : ℕ → ℕ → Polynomial ℝ) (bounds : P2143.LayerBounds U)
+  (analytic_input : LogScale.SmoothExpansion P2143.normalized (P2143.grouped U)) (B : ℕ → Polynomial ℝ) (d : ℕ)
+  (hB : B 0 ≠ 0) : ¬LogScale.Equation P2143.normalized B d
+'P2143.weighted_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P2143.actual_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P2143.entire_radius' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P2143.entire' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P2143.cubic_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LogScale.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P2143.conditional_obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+def LogScale.DFiniteAtZero : (ℂ → ℂ) → Prop :=
+fun y => ∃ d p, p d ≠ 0 ∧ ∀ᶠ (z : ℂ) in nhds 0, LogScale.operatorVal y d p z = 0
+def LogScale.Expansion : LogScale.Fn → LogScale.Row → Prop :=
+fun f P => ∀ (n : ℕ), Filter.Tendsto (LogScale.remainder f P n) Filter.atTop (nhds 0)
+def LogScale.remainder : LogScale.Fn → LogScale.Row → ℕ → LogScale.Fn :=
+fun f P x => Nat.brecOn x (LogScale.remainder._f f P)
+def LogScale.Staircase : LogScale.Row → Prop :=
+fun P => (∀ (n k : ℕ), n < 2 * k → (P n).coeff k = 0) ∧ ∀ (k : ℕ), (P (2 * k)).coeff k ≠ 0
+def P2143.normalized : ℝ → ℝ :=
+fun x =>
+  have r := Real.exp (2 * x);
+  r ^ 2 * Real.exp (-r ^ 3 / 6) * ((P2143.omegaFun 0 (-↑r)).re - 1 - r)
+structure P2143.Laplace.System (s t : ℝ) (V W : LogScale.Fn) : Prop
+number of parameters: 4
+fields:
+  P2143.Laplace.System.cont : Continuous V
+  P2143.Laplace.System.stopV : V 1 = 0
+  P2143.Laplace.System.stopW : W 1 = 0
+  P2143.Laplace.System.dV : ∀ u ∈ Set.Icc 0 1, HasDerivAt V (-(1 - u) - s * P2143.Laplace.density u * V u - W u) u
+  P2143.Laplace.System.dW : ∀ u ∈ Set.Icc 0 1, HasDerivAt W (-t * V u) u
+constructor:
+  P2143.Laplace.System.mk {s t : ℝ} {V W : LogScale.Fn} (cont : Continuous V) (stopV : V 1 = 0) (stopW : W 1 = 0)
+    (dV : ∀ u ∈ Set.Icc 0 1, HasDerivAt V (-(1 - u) - s * P2143.Laplace.density u * V u - W u) u)
+    (dW : ∀ u ∈ Set.Icc 0 1, HasDerivAt W (-t * V u) u) : P2143.Laplace.System s t V W
+def P2143.Laplace.Representation : ℝ → Prop :=
+fun x =>
+  ∃ V W,
+    P2143.Laplace.System (Real.exp (6 * x)) (P2143.Laplace.factor x) V W ∧
+      (P2143.omegaFun 0 (-↑(Real.exp (2 * x)))).re =
+        1 + Real.exp (2 * x) + Real.exp (2 * x) ^ 4 * ∫ (a : ℝ) in 0..1, a * V a
+def P2143.Laplace.L : ℕ → ℝ → ℝ :=
+fun k x => Real.exp (6 * x) ^ (k + 2) * P2143.Laplace.D (Real.exp (6 * x)) k
+def P2143.Laplace.D : ℝ → ℕ → ℝ :=
+fun s k => ∫ (a : ℝ) in 0..1, P2143.Laplace.weight s a * P2143.Laplace.tail s k a
+def P2143.Laplace.tail : ℝ → ℕ → LogScale.Fn :=
+fun s x => Nat.brecOn x (P2143.Laplace.tail._f s)
+def P2143.Laplace.pair : ℝ → (ℝ → ℝ) → ℝ → ℝ :=
+fun s f a => ∫ (u : ℝ) in a..1, P2143.Laplace.inner s f u
+def P2143.Laplace.inner : ℝ → (ℝ → ℝ) → ℝ → ℝ :=
+fun s f u => ∫ (v : ℝ) in u..1, P2143.Laplace.K s u v * f v
+LogScale.independent {f : LogScale.Fn} {P : LogScale.Row} (hf : LogScale.Expansion f P)
+  (df : ∀ (i : ℕ), Differentiable ℝ (iteratedDeriv i f)) (hp : LogScale.Staircase P) :
+  LogScale.Independent fun i => iteratedDeriv i f
+'LogScale.independent' depends on axioms: [propext, Classical.choice, Quot.sound]
+LogScale.not_dfinite {y : ℂ → ℂ} (dy : Differentiable ℂ y) (hy : LogScale.RealAxis y) {P : LogScale.Row}
+  (h : LogScale.Expansion (LogScale.scaled (LogScale.realJet y) 0) P) (hp : LogScale.Staircase P) :
+  ¬LogScale.DFiniteAtZero y
+'LogScale.not_dfinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+P2143.omega_real : LogScale.RealAxis (P2143.omegaFun 0)
+'P2143.omega_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+P2143.not_dfinite_of_expansion {P : LogScale.Row} (h : LogScale.Expansion P2143.normalized P)
+  (hp : LogScale.Staircase P) : ¬LogScale.DFiniteAtZero (P2143.omegaFun 0)
+'P2143.not_dfinite_of_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+LogScale.merge_expansion (L : ℕ → LogScale.Fn) (V : ℕ → LogScale.Row) (f : LogScale.Fn)
+  (hex : ∀ (i : ℕ), LogScale.Expansion (L i) (V i))
+  (identity : ∀ᶠ (x : ℝ) in Filter.atTop, HasSum (fun i => LogScale.layerTerm L i x) (f x))
+  (majorant : ∃ A, 0 ≤ A ∧ ∀ᶠ (x : ℝ) in Filter.atTop, ∀ (i : ℕ), ‖LogScale.layerTerm L i x‖ ≤ A / Real.exp x ^ i) :
+  LogScale.Expansion f (LogScale.merged V)
+'LogScale.merge_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+P2143.Laplace.layer_bound (k : ℕ) {x : ℝ} (hx : 0 ≤ x) : ‖P2143.Laplace.L k x‖ ≤ 9 * P2143.Laplace.budget x ^ k
+'P2143.Laplace.layer_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+P2143.Laplace.uniform_majorant :
+  ∀ᶠ (x : ℝ) in Filter.atTop, ∀ (i : ℕ), ‖LogScale.layerTerm P2143.Laplace.L i x‖ ≤ 9 / Real.exp x ^ i
+'P2143.Laplace.uniform_majorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+P2143.Laplace.layer_lower (k : ℕ) : ∃ c, 0 < c ∧ ∀ᶠ (x : ℝ) in Filter.atTop, c * x ^ k ≤ P2143.Laplace.L k x
+'P2143.Laplace.layer_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+P2143.Laplace.nonzero_top {k : ℕ} {p : Polynomial ℝ}
+  (h : Filter.Tendsto (fun x => P2143.Laplace.L k x - Polynomial.eval x p) Filter.atTop (nhds 0))
+  (hd : ∀ m > k, p.coeff m = 0) : p.coeff k ≠ 0
+'P2143.Laplace.nonzero_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+P2143.Laplace.reduction_value_only (V : ℕ → LogScale.Row)
+  (identity : ∀ᶠ (x : ℝ) in Filter.atTop, HasSum (fun k => LogScale.layerTerm P2143.Laplace.L k x) (P2143.normalized x))
+  (fixed : ∀ (k : ℕ), LogScale.Expansion (P2143.Laplace.L k) (V k))
+  (degree : ∀ (k j m : ℕ), k < m → (V k j).coeff m = 0) : ¬LogScale.DFiniteAtZero (P2143.omegaFun 0)
+'P2143.Laplace.reduction_value_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+P2143.Laplace.series_solution :
+  ∀ᶠ (x : ℝ) in Filter.atTop,
+    ∀ (f : LogScale.Fn),
+      Continuous f →
+        (∀ a ∈ Set.Icc 0 1,
+            f a =
+              P2143.Laplace.tail (Real.exp (6 * x)) 0 a +
+                P2143.Laplace.factor x * P2143.Laplace.pair (Real.exp (6 * x)) f a) →
+          HasSum (fun k => LogScale.layerTerm P2143.Laplace.L k x)
+            (Real.exp (6 * x) ^ 2 * P2143.Laplace.observe (Real.exp (6 * x)) f)
+'P2143.Laplace.series_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+P2143.Laplace.System.fixed {s t : ℝ} {V W : LogScale.Fn} (sys : P2143.Laplace.System s t V W) (a : ℝ)
+  (ha : a ∈ Set.Icc 0 1) :
+  P2143.Laplace.scaled s V a = P2143.Laplace.tail s 0 a + t * P2143.Laplace.pair s (P2143.Laplace.scaled s V) a
+'P2143.Laplace.System.fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+P2143.Laplace.layer_identity (h : ∀ᶠ (x : ℝ) in Filter.atTop, P2143.Laplace.Representation x) :
+  ∀ᶠ (x : ℝ) in Filter.atTop, HasSum (fun k => LogScale.layerTerm P2143.Laplace.L k x) (P2143.normalized x)
+'P2143.Laplace.layer_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+P2143.Laplace.reduction_system (V : ℕ → LogScale.Row) (rep : ∀ᶠ (x : ℝ) in Filter.atTop, P2143.Laplace.Representation x)
+  (fixed : ∀ (k : ℕ), LogScale.Expansion (P2143.Laplace.L k) (V k))
+  (degree : ∀ (k j m : ℕ), k < m → (V k j).coeff m = 0) : ¬LogScale.DFiniteAtZero (P2143.omegaFun 0)
+'P2143.Laplace.reduction_system' depends on axioms: [propext, Classical.choice, Quot.sound]

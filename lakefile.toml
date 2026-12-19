@@ -1,0 +1,15 @@
+name = "Consecutive"
+version = "0.1.0"
+defaultTargets = ["Consecutive"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.33.1"
+
+[[lean_lib]]
+name = "Consecutive"
+roots = ["Local", "Rank", "Cancel", "EGF", "Colors", "Radius", "Tower", "Obstruction", "Weighted", "Clusters", "LongChain", "Entire", "Growth", "Germ", "Bridge", "Weak", "WeakRows", "Independence", "Triangular", "Gauge", "Holonomic", "Reduction", "Resum", "Phase", "Pairs", "Layers", "Lower", "Band", "Leading", "Iteration", "Resolvent", "Backward", "Consecutive"]
+
+
+
